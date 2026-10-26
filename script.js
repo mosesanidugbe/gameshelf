@@ -11,7 +11,10 @@ const games = [
 
 const grid = document.querySelector("#game-grid");
 const searchInput = document.querySelector("#game-search");
-const filterButtons = [...document.querySelectorAll("[data-filter]")];
+const filterToggle = document.querySelector("#filter-toggle");
+const filterMenu = document.querySelector("#filter-menu");
+const filterCurrent = document.querySelector("#filter-current");
+const filterOptions = [...document.querySelectorAll("[data-filter]")];
 const emptyState = document.querySelector("#empty-state");
 const count = document.querySelector("#game-count");
 const headingCount = document.querySelector("#heading-count");
@@ -53,6 +56,11 @@ function renderGames() {
   headingCount.textContent = String(visibleGames.length).padStart(2, "0");
 }
 
+function setFilterMenuOpen(open) {
+  filterMenu.hidden = !open;
+  filterToggle.setAttribute("aria-expanded", String(open));
+}
+
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("is-visible");
@@ -60,16 +68,37 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
 }
 
-filterButtons.forEach((button) => {
+filterToggle.addEventListener("click", () => {
+  setFilterMenuOpen(filterMenu.hidden);
+});
+
+filterOptions.forEach((button) => {
   button.addEventListener("click", () => {
     activeFilter = button.dataset.filter;
-    filterButtons.forEach((item) => {
+    filterCurrent.textContent = button.textContent.trim().replace(/\s+\d+$/, "");
+    filterOptions.forEach((item) => {
       const selected = item === button;
-      item.classList.toggle("is-active", selected);
+      item.classList.toggle("is-selected", selected);
       item.setAttribute("aria-pressed", String(selected));
     });
+    setFilterMenuOpen(false);
     renderGames();
   });
+});
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".filter-dropdown")) setFilterMenuOpen(false);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !filterMenu.hidden) {
+    setFilterMenuOpen(false);
+    filterToggle.focus();
+  }
+  if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    searchInput.focus();
+  }
 });
 
 searchInput.addEventListener("input", renderGames);
@@ -82,12 +111,5 @@ document.querySelector("#sort-button").addEventListener("click", () => {
 document.querySelector("#discover-button").addEventListener("click", () => showToast("Discover will have its own screen later."));
 document.querySelector("#activity-button").addEventListener("click", () => showToast("Your gaming activity will live here later."));
 document.querySelector(".avatar-button").addEventListener("click", () => showToast("Profile and account settings are coming later."));
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
-    event.preventDefault();
-    searchInput.focus();
-  }
-});
 
 renderGames();
