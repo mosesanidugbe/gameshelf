@@ -62,11 +62,20 @@
           </button>
         </div>
 
-        <div class="filter-row" role="group" aria-label="Filter games">
-          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">All games <span>08</span></button>
-          <button class="filter-chip" type="button" data-filter="playing" aria-pressed="false">Playing</button>
-          <button class="filter-chip" type="button" data-filter="backlog" aria-pressed="false">Backlog</button>
-          <button class="filter-chip" type="button" data-filter="completed" aria-pressed="false">Completed</button>
+        <div class="filter-control">
+          <span class="filter-label">SHOWING</span>
+          <div class="filter-dropdown">
+            <button class="filter-toggle" id="filter-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="filter-menu">
+              <span id="filter-current">All games</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+            </button>
+            <div class="filter-menu" id="filter-menu" role="group" aria-label="Filter games" hidden>
+              <button class="filter-option is-selected" type="button" data-filter="all" aria-pressed="true">All games <span>08</span></button>
+              <button class="filter-option" type="button" data-filter="playing" aria-pressed="false">Playing</button>
+              <button class="filter-option" type="button" data-filter="backlog" aria-pressed="false">Backlog</button>
+              <button class="filter-option" type="button" data-filter="completed" aria-pressed="false">Completed</button>
+            </div>
+          </div>
         </div>
 
         <div class="game-grid" id="game-grid" aria-live="polite"></div>
