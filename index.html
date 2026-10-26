@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20232b">
+  <meta name="description" content="Your games, all on one shelf. A Game Shelf interface prototype.">
+  <title>Game Shelf — Your collection, together</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Game Shelf home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>game<span class="brand-accent">shelf</span></span>
+      </a>
+      <button class="avatar-button" type="button" aria-label="Profile menu">M</button>
+    </header>
+
+    <main>
+      <section class="welcome" aria-labelledby="welcome-title">
+        <p class="eyebrow"><span class="status-dot"></span> YOUR PERSONAL COLLECTION</p>
+        <h1 id="welcome-title">Your games,<br><span>all on one shelf.</span></h1>
+        <p class="welcome-copy">Every adventure in one place. What are we playing today?</p>
+      </section>
+
+      <form class="search-bar" id="search-form" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <label class="sr-only" for="game-search">Search your library</label>
+        <input id="game-search" type="search" placeholder="Search your library..." autocomplete="off">
+        <kbd>/</kbd>
+      </form>
+
+      <section class="library-summary" aria-label="Library overview">
+        <div class="summary-copy">
+          <span class="summary-label">IN YOUR LIBRARY</span>
+          <strong id="game-count">08 <span>games</span></strong>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-copy">
+          <span class="summary-label">CURRENTLY PLAYING</span>
+          <strong>02 <span>games</span></strong>
+        </div>
+        <div class="summary-icon" aria-hidden="true">↗</div>
+      </section>
+
+      <section class="library-section" aria-labelledby="library-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE COLLECTION</p>
+            <h2 id="library-title">My library <span class="heading-count" id="heading-count">08</span></h2>
+          </div>
+          <button class="sort-button" id="sort-button" type="button" aria-label="Change game sort order">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>
+            <span>Recent</span>
+            <span class="sort-chevron">⌄</span>
+          </button>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="Filter games">
+          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">All games <span>08</span></button>
+          <button class="filter-chip" type="button" data-filter="playing" aria-pressed="false">Playing</button>
+          <button class="filter-chip" type="button" data-filter="backlog" aria-pressed="false">Backlog</button>
+          <button class="filter-chip" type="button" data-filter="completed" aria-pressed="false">Completed</button>
+        </div>
+
+        <div class="game-grid" id="game-grid" aria-live="polite"></div>
+        <p class="empty-state" id="empty-state" hidden>No games found. Try another search.</p>
+        <button class="load-more" id="load-more" type="button">That's your whole shelf <span>✦</span></button>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <a class="nav-item is-current" href="#" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg>
+        <span>Library</span>
+      </a>
+      <button class="nav-item" id="discover-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m15.7 8.3-2.1 5.3-5.3 2.1 2.1-5.3z"></path></svg>
+        <span>Discover</span>
+      </button>
+      <button class="nav-item" id="activity-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V12M10 19.5V5M16 19.5v-9M22 19.5H2"></path></svg>
+        <span>Activity</span>
+      </button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
