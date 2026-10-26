@@ -20,7 +20,6 @@ const count = document.querySelector("#game-count");
 const headingCount = document.querySelector("#heading-count");
 const toast = document.querySelector("#toast");
 let activeFilter = "all";
-let sortNewestFirst = true;
 let toastTimer;
 
 function renderGames() {
@@ -31,7 +30,6 @@ function renderGames() {
     return matchesFilter && matchesSearch;
   });
 
-  if (!sortNewestFirst) visibleGames = [...visibleGames].reverse();
   grid.innerHTML = visibleGames.map((game) => `
     <article class="game-card">
       <div class="game-art" style="--cover-bg:${game.cover}">
@@ -103,11 +101,6 @@ document.addEventListener("keydown", (event) => {
 
 searchInput.addEventListener("input", renderGames);
 document.querySelector("#search-form").addEventListener("submit", (event) => event.preventDefault());
-document.querySelector("#sort-button").addEventListener("click", () => {
-  sortNewestFirst = !sortNewestFirst;
-  document.querySelector("#sort-button span").textContent = sortNewestFirst ? "Recent" : "Title";
-  renderGames();
-});
 document.querySelector("#discover-button").addEventListener("click", () => showToast("Discover will have its own screen later."));
 document.querySelector("#activity-button").addEventListener("click", () => showToast("Your gaming activity will live here later."));
 document.querySelector(".avatar-button").addEventListener("click", () => showToast("Profile and account settings are coming later."));
