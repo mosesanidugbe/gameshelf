@@ -17,7 +17,7 @@ function renderGames() {
   const query = searchInput.value.trim().toLowerCase();
   let visibleGames = games.filter((game) => {
     const matchesFilter = activeFilter === "all" || game.status.toLowerCase() === activeFilter;
-    const matchesSearch = [game.title, game.platform, game.status].join(" ").toLowerCase().includes(query);
+    const matchesSearch = [game.title, game.libraryTitle || game.title, game.platform, game.status].join(" ").toLowerCase().includes(query);
     return matchesFilter && matchesSearch;
   });
 
@@ -29,7 +29,7 @@ function renderGames() {
         <div class="cover-wordmark"><span class="cover-kicker">${game.kicker}</span>${game.wordmark}</div>
       </div>
       <div class="game-info">
-        <h3 class="game-title" title="${game.title}">${game.title}</h3>
+        <h3 class="game-title" title="${game.libraryTitle || game.title}">${game.libraryTitle || game.title}</h3>
         <div class="game-platform">${game.platform}</div>
         <div class="game-meta">
           <span class="game-rating"><span aria-hidden="true">★</span> ${game.rating}</span>
