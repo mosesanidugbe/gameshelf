@@ -103,6 +103,5 @@ searchInput.addEventListener("input", renderGames);
 document.querySelector("#search-form").addEventListener("submit", (event) => event.preventDefault());
 document.querySelector("#discover-button").addEventListener("click", () => showToast("Discover will have its own screen later."));
 document.querySelector("#activity-button").addEventListener("click", () => showToast("Your gaming activity will live here later."));
-document.querySelector(".avatar-button").addEventListener("click", () => showToast("Profile and account settings are coming later."));
 
 renderGames();
