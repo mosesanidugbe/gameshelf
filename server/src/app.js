@@ -3,6 +3,7 @@ import express from 'express';
 import defaultPool from './db/pool.js';
 import authRoutes from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import libraryRoutes from './routes/library.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 
 export function createApp({ pool = defaultPool } = {}) {
@@ -37,6 +38,7 @@ export function createApp({ pool = defaultPool } = {}) {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/library', libraryRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
