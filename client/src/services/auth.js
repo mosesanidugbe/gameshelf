@@ -24,20 +24,29 @@ export async function getCurrentUser() {
   }
 }
 
-export async function registerAccount({ email, password }) {
+export async function registerAccount({ username, email, password }) {
   return request("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ username, email: email || undefined, password }),
   });
 }
 
-export async function loginAccount({ email, password }) {
+export async function loginAccount({ username, password }) {
   return request("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ username, password }),
   });
+}
+
+export async function updateUsername(username) {
+  const data = await request("/api/auth/username", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username }),
+  });
+  return data.user;
 }
 
 export async function logoutAccount() {
