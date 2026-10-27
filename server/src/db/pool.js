@@ -1,4 +1,6 @@
-const { Pool } = require('pg');
+import pg from 'pg';
+
+const { Pool } = pg;
 
 const pool = new Pool(
   process.env.DATABASE_URL
@@ -6,4 +8,4 @@ const pool = new Pool(
     : undefined,
 );
 
-module.exports = pool;
+export default pool;

@@ -1,8 +1,8 @@
-const cors = require('cors');
-const express = require('express');
-const defaultPool = require('./db/pool');
+import cors from 'cors';
+import express from 'express';
+import defaultPool from './db/pool.js';
 
-function createApp({ pool = defaultPool } = {}) {
+export function createApp({ pool = defaultPool } = {}) {
   const app = express();
 
   app.use(cors());
@@ -27,5 +27,3 @@ function createApp({ pool = defaultPool } = {}) {
 
   return app;
 }
-
-module.exports = { createApp };
