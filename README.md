@@ -57,12 +57,15 @@ Apply database migrations to the target database before deploying the API. Migra
 All library endpoints are prefixed with `/api/library` and require a valid signed-in session, except catalogue search.
 
 - `GET /search?q=...` — search the RAWG catalogue (requires server-side `RAWG_API_KEY`).
+- `GET /details/:providerGameId` — fetch full RAWG details for a game (requires server-side `RAWG_API_KEY`).
 - `GET /` — list the signed-in user's library.
 - `POST /` — add a RAWG game using its provider ID and catalogue details.
 - `PATCH /:entryId` — update status to `backlog`, `playing`, `completed`, `on_hold`, or `dropped`.
 - `DELETE /:entryId` — remove a game from the signed-in user's library.
 
 The API checks ownership for updates and removals. Duplicate additions return `409`; library entries and game metadata persist in PostgreSQL. Existing library tables are reused, so no new migration is needed for this feature.
+
+GameShelf uses RAWG for catalogue data and cover images. An active RAWG hyperlink is displayed on the library screen and game-details view wherever RAWG data or images are used. Keep attribution visible on any future screen that displays RAWG data or images, and review RAWG's current terms before changing the app's use or distribution.
 
 ## Checks
 
