@@ -6,7 +6,7 @@ import "./App.css";
 
 function readRoute() {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  const [page, id] = hash.split("/");
+  const [page] = hash.split("/");
   if (page === "account") return { page: "account" };
   return { page: "library" };
 }
