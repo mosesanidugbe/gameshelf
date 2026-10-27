@@ -141,7 +141,9 @@ export default function PersistentLibraryPage({ user, checkingSession, notify })
         <form className="catalogue-search" onSubmit={handleSearch} role="search">
           <label className="sr-only" htmlFor="catalogue-query">Search games</label>
           <input id="catalogue-query" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search games by title..." maxLength={100} />
-          <button className="primary-action" type="submit" disabled={searching}>{searching ? 'Searching…' : 'Search'}</button>
+          <button className="primary-action catalogue-search-button" type="submit" disabled={searching} aria-label={searching ? 'Searching games' : 'Search games'} title={searching ? 'Searching games' : 'Search games'}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          </button>
         </form>
         {searchMessage && <p className="library-feedback" role="status">{searchMessage}</p>}
         {results.length > 0 && <div className="catalogue-results" aria-label="Search results">
