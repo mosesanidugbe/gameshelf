@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { games } from "./data/games.js";
 import AccountPage from "./pages/AccountPage.jsx";
+import { getCurrentUser } from "./services/auth.js";
 import "./App.css";
 
 const filters = [
@@ -51,10 +52,10 @@ function Navigation({ current, notify }) {
   </nav>;
 }
 
-function Header() {
+function Header({ user }) {
   return <header className="topbar">
     <Brand />
-    <a className="avatar-button" href="#/account" aria-label="Open your account">M</a>
+    <a className="avatar-button" href="#/account" aria-label={user ? `Open your account (${user.email})` : "Open your account"}>{user ? user.email?.charAt(0)?.toUpperCase() || <Icon name="profile" /> : <Icon name="profile" />}</a>
   </header>;
 }
 
@@ -179,6 +180,16 @@ function GameDetailsPage({ game, notify }) {
 function App() {
   const [route, setRoute] = useState(readRoute);
   const [toast, setToast] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then((user) => { if (active) setCurrentUser(user); })
+      .catch(() => { if (active) setCurrentUser(null); })
+      .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const onHashChange = () => setRoute(readRoute());
     window.addEventListener("hashchange", onHashChange);
@@ -192,8 +203,8 @@ function App() {
   const notify = (message) => setToast(message);
   const game = route.page === "game" ? games.find((item) => item.id === route.id) || games[0] : null;
   return <div className={`app-shell ${route.page === "account" ? "account-page-shell" : route.page === "game" ? "details-page-shell" : ""}`}>
-    <Header />
-    {route.page === "account" ? <AccountPage /> : route.page === "game" ? <GameDetailsPage key={game.id} game={game} notify={notify} /> : <main><LibraryPage /></main>}
+    <Header user={currentUser} />
+    {route.page === "account" ? <AccountPage user={currentUser} onUserChange={setCurrentUser} checkingSession={checkingSession} /> : route.page === "game" ? <GameDetailsPage key={game.id} game={game} notify={notify} /> : <main><LibraryPage /></main>}
     <Navigation current={route.page} notify={notify} />
     <div className={toast ? "toast is-visible" : "toast"} role="status" aria-live="polite">{toast}</div>
   </div>;
