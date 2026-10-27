@@ -5,7 +5,15 @@ A personal video game library built with React, Express and PostgreSQL.
 ## Project structure
 
 - `client/` — React + Vite frontend.
-- `server/` — Express API, PostgreSQL migrations, and automated tests.
+- `server/src/app.js` — configures Express middleware and mounts routers.
+- `server/src/server.js` — starts the HTTP server and handles shutdown.
+- `server/src/routes/` — endpoint definitions, grouped by resource.
+- `server/src/controllers/` — request handling and API responses.
+- `server/src/middleware/` — shared request/error middleware.
+- `server/src/db/` — PostgreSQL pool and migration runner.
+- `server/src/auth.js` — password hashing, session-token and cookie helpers.
+- `server/migrations/` — ordered SQL schema migrations.
+- `server/test/` — backend unit and route tests.
 
 ## Backend setup
 
@@ -27,12 +35,14 @@ The API listens on port 3000 by default. Never commit `.env` files or production
 
 ## Authentication API
 
-All endpoints are prefixed with `/api/auth`.
+All authentication endpoints are prefixed with `/api/auth`.
 
 - `POST /register` — JSON body: `{ "email": "...", "password": "..." }`. Creates an account; password must be 12–128 characters.
 - `POST /login` — validates credentials and sets a seven-day, HttpOnly session cookie.
 - `GET /me` — returns the signed-in user when a valid session cookie is present.
 - `POST /logout` — revokes the current server-side session and clears the cookie.
+
+Health endpoints are `GET /api/health` and `GET /api/health/db`.
 
 Emails are trimmed and normalized to lowercase. Passwords are stored as salted scrypt hashes, never plaintext. Session tokens are random, and only their SHA-256 hashes are stored in PostgreSQL. Cookies use `SameSite=Lax`; they are marked `Secure` when `NODE_ENV=production`. Configure `CLIENT_ORIGIN` to the exact deployed frontend origin in production; production requests with an Origin header are rejected when it is unset or mismatched. The frontend must send credentialed requests to use cookie sessions.
 
