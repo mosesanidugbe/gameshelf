@@ -1,24 +1,37 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser, loginAccount, logoutAccount, registerAccount } from "../services/auth.js";
+import { getCurrentUser, loginAccount, logoutAccount, registerAccount, requestEmailVerification, updateUsername, verifyEmail } from "../services/auth.js";
 
-export default function AccountPage() {
+export default function AccountPage({ user, onUserChange, checkingSession }) {
   const [mode, setMode] = useState("login");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [user, setUser] = useState(null);
+  const [newUsername, setNewUsername] = useState(null);
+  const [recoveryEmail, setRecoveryEmail] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
+    const query = window.location.hash.split("?")[1];
+    const token = query ? new URLSearchParams(query).get("verify") : null;
+    if (!token) return;
     let active = true;
-    getCurrentUser()
-      .then((currentUser) => { if (active) setUser(currentUser); })
-      .catch(() => { if (active) setError("Couldn't connect to GameShelf. Please check your connection and try again."); })
-      .finally(() => { if (active) setCheckingSession(false); });
+    verifyEmail(token)
+      .then(() => {
+        if (active) {
+          setMessage("Email verified successfully. You can now use it for account recovery.");
+          window.history.replaceState(null, "", window.location.pathname + window.location.search + "#/account");
+          getCurrentUser().then((currentUser) => { if (active) {
+            onUserChange(currentUser);
+            setRecoveryEmail(currentUser?.email || "");
+          } }).catch(() => {});
+        }
+      })
+      .catch((requestError) => { if (active) setError(requestError.message || "This verification link is invalid or has expired."); });
     return () => { active = false; };
-  }, []);
+  }, [onUserChange]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -26,19 +39,53 @@ export default function AccountPage() {
     setMessage("");
     setLoading(true);
     try {
-      const data = mode === "register"
-        ? await registerAccount({ email, password })
-        : await loginAccount({ email, password });
       if (mode === "register") {
+        await registerAccount({ username, email, password });
         setMode("login");
-        setMessage("Account created! Sign in with your email and password.");
+        setPassword("");
+        setMessage("Account created! Sign in with your username and password.");
       } else {
-        setUser(data.user);
+        const data = await loginAccount({ username, password });
+        onUserChange(data.user);
+        setNewUsername(data.user.username);
+        setRecoveryEmail(data.user.email || "");
         setPassword("");
         setMessage("You're signed in. Welcome to GameShelf!");
       }
     } catch (requestError) {
       setError(requestError.message || "Couldn't connect to GameShelf. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleUsernameUpdate(event) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
+    try {
+      const updatedUser = await updateUsername(newUsername);
+      onUserChange(updatedUser);
+      setNewUsername(updatedUser.username);
+      setMessage("Username updated successfully.");
+    } catch (requestError) {
+      setError(requestError.message || "Couldn't update your username. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRecoveryEmail(event) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
+    try {
+      const result = await requestEmailVerification(recoveryEmail);
+      setMessage(result.message || "Verification email sent. Check your inbox.");
+    } catch (requestError) {
+      setError(requestError.message || "Couldn't send the verification email. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -50,15 +97,20 @@ export default function AccountPage() {
     setLoading(true);
     try {
       await logoutAccount();
-      setUser(null);
-      setMessage("You've been signed out.");
+      onUserChange(null);
       setPassword("");
+      setMessage("You've been signed out.");
     } catch (requestError) {
       setError(requestError.message || "Couldn't connect to GameShelf. Please try again.");
     } finally {
       setLoading(false);
     }
   }
+
+  const nextUsernameChange = user?.username_changed_at
+    ? new Date(new Date(user.username_changed_at).getTime() + 7 * 24 * 60 * 60 * 1000)
+    : null;
+  const usernameChangeLocked = nextUsernameChange && nextUsernameChange > new Date();
 
   return <main className="account-page">
     <section className="account-intro" aria-labelledby="account-title">
@@ -69,16 +121,31 @@ export default function AccountPage() {
 
     {checkingSession ? <section className="account-auth-card" aria-live="polite"><p>Checking your session…</p></section> : user ? <>
       <section className="account-profile-card" aria-label="Account profile">
-        <div className="account-avatar" aria-hidden="true">{user.email?.charAt(0)?.toUpperCase() || "G"}</div>
-        <div className="account-profile-copy"><h2>{user.email}</h2><p>Signed in to GameShelf</p></div>
+        <div className="account-avatar" aria-hidden="true">{user.username?.charAt(0)?.toUpperCase() || "G"}</div>
+        <div className="account-profile-copy"><h2>{user.username}</h2><p>Signed in to GameShelf</p></div>
       </section>
       <section className="account-section" aria-labelledby="details-title">
         <p className="eyebrow">PROFILE</p><h2 id="details-title">Account details</h2>
         <div className="account-detail-list">
-          <div className="account-detail"><div className="account-detail-copy"><strong>Email address</strong><span>{user.email}</span></div><span className="account-detail-status">Connected</span></div>
-          <div className="account-detail"><div className="account-detail-copy"><strong>Sign-in &amp; security</strong><span>Your account is protected by your password.</span></div><span className="account-detail-status">Active</span></div>
+          <div className="account-detail"><div className="account-detail-copy"><strong>Username</strong><span>{user.username}</span></div><span className="account-detail-status">Active</span></div>
+          <div className="account-detail"><div className="account-detail-copy"><strong>Recovery email</strong><span>{user.email ? (user.email_verified ? user.email : "Verification required") : "No email added"}</span></div><span className="account-detail-status">{user.email_verified ? "Verified" : "Optional"}</span></div>
         </div>
-        <button className="primary-action account-submit account-logout" type="button" onClick={handleLogout} disabled={loading}>{loading ? "Signing out…" : "Sign out"}</button>
+        <form className="account-auth-form" onSubmit={handleUsernameUpdate}>
+          <label htmlFor="new-username">Change username</label>
+          <input id="new-username" name="username" autoComplete="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" value={newUsername ?? user?.username ?? ""} onChange={(event) => setNewUsername(event.target.value)} disabled={Boolean(usernameChangeLocked) || loading} />
+          <p className="account-field-hint">3–20 letters, numbers, or underscores. Usernames are case-insensitive.</p>
+          {usernameChangeLocked && <p className="account-field-hint">You can change your username again on {nextUsernameChange.toLocaleString()}.</p>}
+          <button className="primary-action account-submit" type="submit" disabled={loading || Boolean(usernameChangeLocked)}>{loading ? "Saving…" : "Save username"}</button>
+        </form>
+        <form className="account-auth-form" onSubmit={handleRecoveryEmail}>
+          <label htmlFor="recovery-email">Add or update recovery email</label>
+          <input id="recovery-email" type="email" name="email" autoComplete="email" required maxLength={254} value={recoveryEmail ?? user?.email ?? ""} onChange={(event) => setRecoveryEmail(event.target.value)} placeholder="you@example.com" disabled={loading || Boolean(user.email_verified && user.email)} />
+          {user.email_verified && user.email
+            ? <p className="account-field-hint">Your recovery email is verified. Changing it will be supported in a future update.</p>
+            : <><p className="account-field-hint">We'll send a verification link. The email won't be used for recovery until verified.</p><button className="primary-action account-submit" type="submit" disabled={loading}>{loading ? "Sending…" : "Send verification email"}</button></>}
+        </form>
+        <p className="account-field-hint">Without a verified recovery email, forgetting your password may mean permanent account loss.</p>
+        <button className="primary-action account-submit account-logout" type="button" onClick={handleLogout} disabled={loading}>{loading ? "Please wait…" : "Sign out"}</button>
       </section>
     </> : <section className="account-auth-card" aria-labelledby="auth-form-title">
       <div className="account-auth-tabs" role="tablist" aria-label="Account access">
@@ -86,22 +153,26 @@ export default function AccountPage() {
         <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "is-active" : ""} onClick={() => { setMode("register"); setError(""); setMessage(""); }}>Create account</button>
       </div>
       <h2 id="auth-form-title">{mode === "login" ? "Good to see you again" : "Join GameShelf"}</h2>
-      <p className="account-auth-copy">{mode === "login" ? "Pick up where your gaming life belongs." : "One account for your gaming collection."}</p>
+      <p className="account-auth-copy">{mode === "login" ? "Pick up where you left off." : "One account for your gaming collection."}</p>
       <form className="account-auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="account-email">Email address</label>
-        <input id="account-email" type="email" name="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+        <label htmlFor="account-username">Username</label>
+        <input id="account-username" type="text" name="username" autoComplete="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Choose a username" />
+        {mode === "register" && <>
+          <label htmlFor="account-email">Email address <span className="optional-label">(optional)</span></label>
+          <input id="account-email" type="email" name="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+          <p className="account-field-hint">Add an email to enable account recovery after it has been verified.</p>
+        </>}
         <label htmlFor="account-password">Password</label>
-        <input id="account-password" type="password" name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 12 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "register" ? "At least 12 characters" : "Your password"} />
-        {mode === "register" && <p className="account-field-hint">Use at least 12 characters.</p>}
+        <input id="account-password" type={showPassword ? "text" : "password"} name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "register" ? "At least 8 characters" : "Your password"} />
+        {mode === "register" && <p className="account-field-hint">Use at least 8 characters.</p>}
+        <label className="account-show-password"><input type="checkbox" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} /> Show password</label>
         {error && <p className="account-feedback is-error" role="alert">{error}</p>}
         {message && <p className="account-feedback is-success" role="status">{message}</p>}
         <button className="primary-action account-submit" type="submit" disabled={loading}>{loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
       </form>
-      {!error && !message && <p className="account-privacy-note">Your password is never displayed in your profile.</p>}
     </section>}
     {user && message && <p className="account-feedback is-success" role="status">{message}</p>}
     {user && error && <p className="account-feedback is-error" role="alert">{error}</p>}
-    <p className="account-note"><strong>Your shelf, wherever you play.</strong> Account access is now connected. Your library is still using preview data for now; we'll connect personal game collections in a later step.</p>
+    <p className="account-note"><strong>Your shelf, wherever you play.</strong> Your library is still using preview data for now; we'll connect personal game collections in a later step.</p>
   </main>;
 }
-

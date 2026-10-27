@@ -38,3 +38,8 @@
 .account-feedback.is-success { border: 1px solid rgb(77 180 132 / 35%); background: rgb(77 180 132 / 9%); color: var(--color-text); }
 .account-logout { margin-top: 1rem; }
 @media (min-width: 760px) { .account-auth-card { padding: 1.5rem; } }
+
+.account-show-password { display: inline-flex; align-items: center; justify-self: start; gap: .55rem; margin-top: .2rem !important; color: var(--color-text-muted) !important; font-weight: 500 !important; cursor: pointer; }
+.account-auth-form .account-show-password input { width: 1rem; min-width: 1rem; min-height: 1rem; height: 1rem; margin: 0; padding: 0; accent-color: var(--color-primary); }
+.account-show-password span { font-size: var(--text-sm); }
+.avatar-button svg { width: 1.2rem; height: 1.2rem; }
