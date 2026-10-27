@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   addGameToLibrary,
   fetchLibrary,
@@ -30,24 +30,27 @@ export default function PersistentLibraryPage({ user, checkingSession, notify })
   const [error, setError] = useState('');
   const [searchMessage, setSearchMessage] = useState('');
 
-  const loadLibrary = useCallback(async () => {
-    if (!user) {
-      setGames([]);
-      setLoadingLibrary(false);
-      return;
-    }
-    setLoadingLibrary(true);
-    try {
-      setGames(await fetchLibrary());
-      setError('');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoadingLibrary(false);
-    }
-  }, [user]);
+  useEffect(() => {
+    if (!user) return undefined;
 
-  useEffect(() => { loadLibrary(); }, [loadLibrary]);
+    let active = true;
+    fetchLibrary()
+      .then((library) => {
+        if (!active) return;
+        setGames(library);
+        setError('');
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoadingLibrary(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   async function handleSearch(event) {
     event.preventDefault();
