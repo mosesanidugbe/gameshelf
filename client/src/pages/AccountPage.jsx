@@ -170,7 +170,6 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
         </>}
         <label htmlFor="account-password">Password</label>
         <input id="account-password" type={showPassword ? "text" : "password"} name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "register" ? "At least 8 characters" : "Your password"} />
-        {mode === "register" && <p className="account-field-hint">Use at least 8 characters.</p>}
         {mode === "register" && <>
           <label htmlFor="account-confirm-password">Confirm password</label>
           <input id="account-confirm-password" type={showPassword ? "text" : "password"} name="confirmPassword" autoComplete="new-password" required minLength={8} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter your password again" />
