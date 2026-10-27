@@ -1,24 +1,15 @@
-import { useEffect, useState } from "react";
-import { getCurrentUser, loginAccount, logoutAccount, registerAccount } from "../services/auth.js";
+import { useState } from "react";
+import { loginAccount, logoutAccount, registerAccount } from "../services/auth.js";
 
-export default function AccountPage() {
+export default function AccountPage({ user, onUserChange, checkingSession }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    getCurrentUser()
-      .then((currentUser) => { if (active) setUser(currentUser); })
-      .catch(() => { if (active) setError("Couldn't connect to GameShelf. Please check your connection and try again."); })
-      .finally(() => { if (active) setCheckingSession(false); });
-    return () => { active = false; };
-  }, []);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -33,7 +24,7 @@ export default function AccountPage() {
         setMode("login");
         setMessage("Account created! Sign in with your email and password.");
       } else {
-        setUser(data.user);
+        onUserChange(data.user);
         setPassword("");
         setMessage("You're signed in. Welcome to GameShelf!");
       }
@@ -50,7 +41,7 @@ export default function AccountPage() {
     setLoading(true);
     try {
       await logoutAccount();
-      setUser(null);
+      onUserChange(null);
       setMessage("You've been signed out.");
       setPassword("");
     } catch (requestError) {
@@ -86,18 +77,18 @@ export default function AccountPage() {
         <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "is-active" : ""} onClick={() => { setMode("register"); setError(""); setMessage(""); }}>Create account</button>
       </div>
       <h2 id="auth-form-title">{mode === "login" ? "Good to see you again" : "Join GameShelf"}</h2>
-      <p className="account-auth-copy">{mode === "login" ? "Pick up where your gaming life belongs." : "One account for your gaming collection."}</p>
+      <p className="account-auth-copy">{mode === "login" ? "Pick up where you left off." : "One account for your gaming collection."}</p>
       <form className="account-auth-form" onSubmit={handleSubmit}>
         <label htmlFor="account-email">Email address</label>
         <input id="account-email" type="email" name="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
         <label htmlFor="account-password">Password</label>
-        <input id="account-password" type="password" name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 12 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "register" ? "At least 12 characters" : "Your password"} />
-        {mode === "register" && <p className="account-field-hint">Use at least 12 characters.</p>}
+        <input id="account-password" type={showPassword ? "text" : "password"} name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "register" ? "At least 8 characters" : "Your password"} />
+        {mode === "register" && <p className="account-field-hint">Use at least 8 characters.</p>}
+        <label className="account-show-password"><input type="checkbox" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} /> <span>Show password</span></label>
         {error && <p className="account-feedback is-error" role="alert">{error}</p>}
         {message && <p className="account-feedback is-success" role="status">{message}</p>}
         <button className="primary-action account-submit" type="submit" disabled={loading}>{loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
       </form>
-      {!error && !message && <p className="account-privacy-note">Your password is never displayed in your profile.</p>}
     </section>}
     {user && message && <p className="account-feedback is-success" role="status">{message}</p>}
     {user && error && <p className="account-feedback is-error" role="alert">{error}</p>}
