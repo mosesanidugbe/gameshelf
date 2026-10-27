@@ -265,3 +265,7 @@ h2 { margin-bottom: 0; font-family: var(--font-display); font-size: 1.55rem; fon
   .details-content { gap: 1.25rem; }
   .details-panel { padding: 1.4rem; }
 }
+
+
+/* React migration: preserve the prototype's stacked cover typography. */
+.cover-wordmark-line { display: block; }
