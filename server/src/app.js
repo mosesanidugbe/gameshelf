@@ -13,14 +13,14 @@ const SESSION_COOKIE = 'gameshelf_session';
 const SESSION_DAYS = 7;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function cookieOptions(maxAge) {
+function expiredSessionCookie() {
   return [
     `${SESSION_COOKIE}=`,
     'Path=/',
     'HttpOnly',
     'SameSite=Lax',
     process.env.NODE_ENV === 'production' ? 'Secure' : '',
-    maxAge === undefined ? '' : `Max-Age=${maxAge}`,
+    'Max-Age=0',
   ].filter(Boolean).join('; ');
 }
 
@@ -54,8 +54,16 @@ export function createApp({ pool = defaultPool } = {}) {
 
   app.use(cors({
     origin(origin, callback) {
-      if (!origin || !allowedOrigin || origin === allowedOrigin) {
-        callback(null, !allowedOrigin || !origin ? true : allowedOrigin);
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      if (allowedOrigin && origin === allowedOrigin) {
+        callback(null, allowedOrigin);
+        return;
+      }
+      if (!allowedOrigin && process.env.NODE_ENV !== 'production') {
+        callback(null, true);
         return;
       }
       callback(new Error('Origin not allowed by CORS'));
@@ -126,10 +134,9 @@ export function createApp({ pool = defaultPool } = {}) {
       }
 
       const token = createSessionToken();
-      const tokenHash = hashSessionToken(token);
       await pool.query(
         'INSERT INTO user_sessions (user_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL \'7 days\')',
-        [user.id, tokenHash],
+        [user.id, hashSessionToken(token)],
       );
       setSessionCookie(res, token);
       res.status(200).json({
@@ -153,7 +160,7 @@ export function createApp({ pool = defaultPool } = {}) {
         [hashSessionToken(token)],
       );
       if (!result.rows[0]) {
-        res.setHeader('Set-Cookie', cookieOptions(0));
+        res.setHeader('Set-Cookie', expiredSessionCookie());
         res.status(401).json({ error: 'Authentication required.' });
         return;
       }
@@ -169,7 +176,7 @@ export function createApp({ pool = defaultPool } = {}) {
       if (token) {
         await pool.query('DELETE FROM user_sessions WHERE token_hash = $1', [hashSessionToken(token)]);
       }
-      res.setHeader('Set-Cookie', cookieOptions(0));
+      res.setHeader('Set-Cookie', expiredSessionCookie());
       res.status(204).end();
     } catch (error) {
       next(error);
