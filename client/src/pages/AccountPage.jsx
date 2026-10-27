@@ -122,7 +122,7 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
     <section className="account-intro" aria-labelledby="account-title">
       <p className="eyebrow"><span className="status-dot" /> YOUR SPACE</p>
       <h1 id="account-title">{user ? "Welcome back" : "Your account"}<span>.</span></h1>
-      <p className="welcome-copy">{user ? "Your GameShelf account is ready. Your personal collection will be connected here as we build it out." : "Sign in to your GameShelf account, or create one to get started."}</p>
+      <p className="welcome-copy">{user ? "Your GameShelf account is ready. Head to your library to build your personal collection across devices." : "Sign in to your GameShelf account, or create one to get started."}</p>
     </section>
 
     {checkingSession ? <section className="account-auth-card" aria-live="polite"><p>Checking your session…</p></section> : user ? <>
@@ -182,6 +182,5 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
     </section>}
     {user && message && <p className="account-feedback is-success" role="status">{message}</p>}
     {user && error && <p className="account-feedback is-error" role="alert">{error}</p>}
-    <p className="account-note"><strong>Your shelf, wherever you play.</strong> Your library is still using preview data for now; we'll connect personal game collections in a later step.</p>
   </main>;
 }
