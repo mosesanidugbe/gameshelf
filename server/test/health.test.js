@@ -54,6 +54,6 @@ test("malformed JSON receives a JSON 400 response", async () => {
     body: "{",
   });
 
-  assert.equal(response.status, 404);
-  assert.deepEqual(await response.json(), { error: "Route not found" });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "Invalid JSON request body" });
 });
