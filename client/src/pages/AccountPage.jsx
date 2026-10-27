@@ -6,6 +6,7 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [newUsername, setNewUsername] = useState(null);
   const [recoveryEmail, setRecoveryEmail] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -37,12 +38,17 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
     event.preventDefault();
     setError("");
     setMessage("");
+    if (mode === "register" && password !== confirmPassword) {
+      setError("Passwords do not match. Please make sure both password fields are identical.");
+      return;
+    }
     setLoading(true);
     try {
       if (mode === "register") {
         await registerAccount({ username, email, password });
         setMode("login");
         setPassword("");
+        setConfirmPassword("");
         setMessage("Account created! Sign in with your username and password.");
       } else {
         const data = await loginAccount({ username, password });
@@ -164,7 +170,10 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
         </>}
         <label htmlFor="account-password">Password</label>
         <input id="account-password" type={showPassword ? "text" : "password"} name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "register" ? "At least 8 characters" : "Your password"} />
-        {mode === "register" && <p className="account-field-hint">Use at least 8 characters.</p>}
+        {mode === "register" && <>
+          <label htmlFor="account-confirm-password">Confirm password</label>
+          <input id="account-confirm-password" type={showPassword ? "text" : "password"} name="confirmPassword" autoComplete="new-password" required minLength={8} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter your password again" />
+        </>}
         <label className="account-show-password"><input type="checkbox" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} /> Show password</label>
         {error && <p className="account-feedback is-error" role="alert">{error}</p>}
         {message && <p className="account-feedback is-success" role="status">{message}</p>}
