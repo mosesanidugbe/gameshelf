@@ -6,17 +6,12 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [newUsername, setNewUsername] = useState("");
-  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [newUsername, setNewUsername] = useState(null);
+  const [recoveryEmail, setRecoveryEmail] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
-  useEffect(() => {
-    setNewUsername(user?.username || "");
-    setRecoveryEmail(user?.email || "");
-  }, [user]);
 
   useEffect(() => {
     const query = window.location.hash.split("?")[1];
@@ -28,7 +23,10 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
         if (active) {
           setMessage("Email verified successfully. You can now use it for account recovery.");
           window.history.replaceState(null, "", window.location.pathname + window.location.search + "#/account");
-          getCurrentUser().then((currentUser) => { if (active) onUserChange(currentUser); }).catch(() => {});
+          getCurrentUser().then((currentUser) => { if (active) {
+            onUserChange(currentUser);
+            setRecoveryEmail(currentUser?.email || "");
+          } }).catch(() => {});
         }
       })
       .catch((requestError) => { if (active) setError(requestError.message || "This verification link is invalid or has expired."); });
@@ -134,14 +132,14 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
         </div>
         <form className="account-auth-form" onSubmit={handleUsernameUpdate}>
           <label htmlFor="new-username">Change username</label>
-          <input id="new-username" name="username" autoComplete="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" value={newUsername} onChange={(event) => setNewUsername(event.target.value)} disabled={Boolean(usernameChangeLocked) || loading} />
+          <input id="new-username" name="username" autoComplete="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" value={newUsername ?? user?.username ?? ""} onChange={(event) => setNewUsername(event.target.value)} disabled={Boolean(usernameChangeLocked) || loading} />
           <p className="account-field-hint">3–20 letters, numbers, or underscores. Usernames are case-insensitive.</p>
           {usernameChangeLocked && <p className="account-field-hint">You can change your username again on {nextUsernameChange.toLocaleString()}.</p>}
           <button className="primary-action account-submit" type="submit" disabled={loading || Boolean(usernameChangeLocked)}>{loading ? "Saving…" : "Save username"}</button>
         </form>
         <form className="account-auth-form" onSubmit={handleRecoveryEmail}>
           <label htmlFor="recovery-email">Add or update recovery email</label>
-          <input id="recovery-email" type="email" name="email" autoComplete="email" required maxLength={254} value={recoveryEmail} onChange={(event) => setRecoveryEmail(event.target.value)} placeholder="you@example.com" disabled={loading || Boolean(user.email_verified && user.email)} />
+          <input id="recovery-email" type="email" name="email" autoComplete="email" required maxLength={254} value={recoveryEmail ?? user?.email ?? ""} onChange={(event) => setRecoveryEmail(event.target.value)} placeholder="you@example.com" disabled={loading || Boolean(user.email_verified && user.email)} />
           {user.email_verified && user.email
             ? <p className="account-field-hint">Your recovery email is verified. Changing it will be supported in a future update.</p>
             : <><p className="account-field-hint">We'll send a verification link. The email won't be used for recovery until verified.</p><button className="primary-action account-submit" type="submit" disabled={loading}>{loading ? "Sending…" : "Send verification email"}</button></>}
