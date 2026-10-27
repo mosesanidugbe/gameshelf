@@ -1,34 +1,22 @@
 import { useEffect, useState } from "react";
 import { getCurrentUser, loginAccount, logoutAccount, registerAccount, requestEmailVerification, updateUsername, verifyEmail } from "../services/auth.js";
 
-export default function AccountPage() {
+export default function AccountPage({ user, onUserChange, checkingSession }) {
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newUsername, setNewUsername] = useState("");
   const [recoveryEmail, setRecoveryEmail] = useState("");
-  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    getCurrentUser()
-      .then((currentUser) => {
-        if (active) {
-          setUser(currentUser);
-          setNewUsername(currentUser?.username || "");
-          setRecoveryEmail(currentUser?.email || "");
-        }
-      })
-      .catch(() => { if (active) setError("Couldn't connect to GameShelf. Please check your connection and try again."); })
-      .finally(() => { if (active) setCheckingSession(false); });
-    return () => { active = false; };
-  }, []);
+    setNewUsername(user?.username || "");
+    setRecoveryEmail(user?.email || "");
+  }, [user]);
 
   useEffect(() => {
     const query = window.location.hash.split("?")[1];
@@ -40,7 +28,7 @@ export default function AccountPage() {
         if (active) {
           setMessage("Email verified successfully. You can now use it for account recovery.");
           window.history.replaceState(null, "", window.location.pathname + window.location.search + "#/account");
-          getCurrentUser().then((currentUser) => { if (active) setUser(currentUser); }).catch(() => {});
+          getCurrentUser().then((currentUser) => { if (active) onUserChange(currentUser); }).catch(() => {});
         }
       })
       .catch((requestError) => { if (active) setError(requestError.message || "This verification link is invalid or has expired."); });
@@ -60,7 +48,7 @@ export default function AccountPage() {
         setMessage("Account created! Sign in with your username and password.");
       } else {
         const data = await loginAccount({ username, password });
-        setUser(data.user);
+        onUserChange(data.user);
         setNewUsername(data.user.username);
         setRecoveryEmail(data.user.email || "");
         setPassword("");
@@ -80,7 +68,7 @@ export default function AccountPage() {
     setLoading(true);
     try {
       const updatedUser = await updateUsername(newUsername);
-      setUser(updatedUser);
+      onUserChange(updatedUser);
       setNewUsername(updatedUser.username);
       setMessage("Username updated successfully.");
     } catch (requestError) {
@@ -111,7 +99,7 @@ export default function AccountPage() {
     setLoading(true);
     try {
       await logoutAccount();
-      setUser(null);
+      onUserChange(null);
       setPassword("");
       setMessage("You've been signed out.");
     } catch (requestError) {
