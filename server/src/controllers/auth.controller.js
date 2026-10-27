@@ -42,7 +42,7 @@ function validEmail(email) {
 }
 
 function validPassword(password) {
-  return typeof password === 'string' && password.length >= 12 && password.length <= 128;
+  return typeof password === 'string' && password.length >= 8 && password.length <= 128;
 }
 
 export async function register(req, res, next) {
@@ -54,7 +54,7 @@ export async function register(req, res, next) {
     return;
   }
   if (!validPassword(password)) {
-    res.status(400).json({ error: 'Password must be between 12 and 128 characters.' });
+    res.status(400).json({ error: 'Password must be between 8 and 128 characters.' });
     return;
   }
 
