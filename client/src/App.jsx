@@ -165,7 +165,6 @@ function AccountPage() {
 }
 
 function GameDetailsPage({ game, notify }) {
-  if (!game) return <main className="details-page"><a className="back-link" href="#/">← Back to library</a><p className="empty-state">That game couldn't be found.</p></main>;
   const [added, setAdded] = useState(game.status !== "Backlog");
   const statusCopy = game.status === "Backlog" ? "Waiting in your backlog for your next adventure." : game.status === "Playing" ? "Currently part of your active rotation." : "Marked complete on your shelf.";
   useEffect(() => { document.title = `${game.title} — Game Shelf`; return () => { document.title = "Game Shelf — Your collection, together"; }; }, [game.title]);
