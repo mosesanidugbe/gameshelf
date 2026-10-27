@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { games } from "./data/games.js";
+import AccountPage from "./pages/AccountPage.jsx";
 import "./App.css";
 
 const filters = [
@@ -141,28 +142,6 @@ function LibraryPage() {
   </>;
 }
 
-function AccountPage() {
-  return <main className="account-page">
-    <section className="account-intro" aria-labelledby="account-title">
-      <p className="eyebrow"><span className="status-dot" /> YOUR SPACE</p>
-      <h1 id="account-title">Your account<span>.</span></h1>
-      <p className="welcome-copy">Your profile and account settings will live here. Sign-in is coming later, so this is a preview for now.</p>
-    </section>
-    <section className="account-profile-card" aria-label="Profile preview">
-      <div className="account-avatar" aria-hidden="true">M</div>
-      <div className="account-profile-copy"><h2>Guest player</h2><p>Preview profile · Not signed in</p></div>
-    </section>
-    <section className="account-section" aria-labelledby="details-title">
-      <p className="eyebrow">PROFILE</p><h2 id="details-title">Account details</h2>
-      <div className="account-detail-list">
-        <div className="account-detail"><div className="account-detail-copy"><strong>Display name</strong><span>Guest player</span></div><span className="account-detail-status">Preview</span></div>
-        <div className="account-detail"><div className="account-detail-copy"><strong>Email address</strong><span>No email connected</span></div><span className="account-detail-status">Later</span></div>
-        <div className="account-detail"><div className="account-detail-copy"><strong>Sign-in &amp; security</strong><span>Login and account recovery</span></div><span className="account-detail-status">Coming soon</span></div>
-      </div>
-    </section>
-    <p className="account-note"><strong>Your shelf, wherever you play.</strong> Once sign-in is built, your game library will be linked to your account so you can access it across devices.</p>
-  </main>;
-}
 
 function GameDetailsPage({ game, notify }) {
   const [added, setAdded] = useState(game.status !== "Backlog");
