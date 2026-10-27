@@ -22,7 +22,8 @@ A personal video game library built with React, Express and PostgreSQL.
 2. Create a PostgreSQL database for GameShelf.
 3. Copy `server/.env.example` to `server/.env` and set `DATABASE_URL`.
 4. Set `CLIENT_ORIGIN` to the exact frontend origin.
-5. Run migrations and tests from `server/`:
+5. Set `RAWG_API_KEY` on the API server to enable external game catalogue search. Obtain a key from RAWG and keep it server-side; never expose it in frontend code.
+6. Run migrations and tests from `server/`:
 
    ```sh
    npm ci
@@ -49,7 +50,19 @@ Usernames must be 3–20 characters and use letters, numbers, or underscores. Pa
 
 Configure `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL` to enable verification email delivery through Resend. Configure the exact deployed frontend origin in `CLIENT_ORIGIN`; production requests with an Origin header are rejected when it is unset or mismatched. The frontend must send credentialed requests to use cookie sessions.
 
-Apply database migrations to the target database before deploying the API. Migrations `003_usernames.sql` and `004_pending_email.sql` extend the account schema while preserving existing user IDs and library relationships. The frontend still uses preview game data; persistent personal libraries are a later step.
+Apply database migrations to the target database before deploying the API. Migrations `003_usernames.sql` and `004_pending_email.sql` extend the account schema while preserving existing user IDs and library relationships. The existing schema includes the shared `games` catalogue and per-user `library_entries`; the library API uses those tables without an additional migration.
+
+## Personal library API
+
+All library endpoints are prefixed with `/api/library` and require a valid signed-in session, except catalogue search.
+
+- `GET /search?q=...` — search the RAWG catalogue (requires server-side `RAWG_API_KEY`).
+- `GET /` — list the signed-in user's library.
+- `POST /` — add a RAWG game using its provider ID and catalogue details.
+- `PATCH /:entryId` — update status to `backlog`, `playing`, `completed`, `on_hold`, or `dropped`.
+- `DELETE /:entryId` — remove a game from the signed-in user's library.
+
+The API checks ownership for updates and removals. Duplicate additions return `409`; library entries and game metadata persist in PostgreSQL. Existing library tables are reused, so no new migration is needed for this feature.
 
 ## Checks
 
