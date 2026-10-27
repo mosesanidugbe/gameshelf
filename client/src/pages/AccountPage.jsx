@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser, loginAccount, logoutAccount, registerAccount, updateUsername } from "../services/auth.js";
+import { getCurrentUser, loginAccount, logoutAccount, registerAccount, requestEmailVerification, updateUsername, verifyEmail } from "../services/auth.js";
 
 export default function AccountPage() {
   const [mode, setMode] = useState("login");
@@ -7,6 +7,7 @@ export default function AccountPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newUsername, setNewUsername] = useState("");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -17,9 +18,32 @@ export default function AccountPage() {
   useEffect(() => {
     let active = true;
     getCurrentUser()
-      .then((currentUser) => { if (active) setUser(currentUser); })
+      .then((currentUser) => {
+        if (active) {
+          setUser(currentUser);
+          setNewUsername(currentUser?.username || "");
+          setRecoveryEmail(currentUser?.email || "");
+        }
+      })
       .catch(() => { if (active) setError("Couldn't connect to GameShelf. Please check your connection and try again."); })
       .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const query = window.location.hash.split("?")[1];
+    const token = query ? new URLSearchParams(query).get("verify") : null;
+    if (!token) return;
+    let active = true;
+    verifyEmail(token)
+      .then(() => {
+        if (active) {
+          setMessage("Email verified successfully. You can now use it for account recovery.");
+          window.history.replaceState(null, "", window.location.pathname + window.location.search + "#/account");
+          getCurrentUser().then((currentUser) => { if (active) setUser(currentUser); }).catch(() => {});
+        }
+      })
+      .catch((requestError) => { if (active) setError(requestError.message || "This verification link is invalid or has expired."); });
     return () => { active = false; };
   }, []);
 
@@ -37,8 +61,9 @@ export default function AccountPage() {
       } else {
         const data = await loginAccount({ username, password });
         setUser(data.user);
-        setPassword("");
         setNewUsername(data.user.username);
+        setRecoveryEmail(data.user.email || "");
+        setPassword("");
         setMessage("You're signed in. Welcome to GameShelf!");
       }
     } catch (requestError) {
@@ -60,6 +85,21 @@ export default function AccountPage() {
       setMessage("Username updated successfully.");
     } catch (requestError) {
       setError(requestError.message || "Couldn't update your username. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRecoveryEmail(event) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
+    try {
+      const result = await requestEmailVerification(recoveryEmail);
+      setMessage(result.message || "Verification email sent. Check your inbox.");
+    } catch (requestError) {
+      setError(requestError.message || "Couldn't send the verification email. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -103,7 +143,6 @@ export default function AccountPage() {
         <div className="account-detail-list">
           <div className="account-detail"><div className="account-detail-copy"><strong>Username</strong><span>{user.username}</span></div><span className="account-detail-status">Active</span></div>
           <div className="account-detail"><div className="account-detail-copy"><strong>Recovery email</strong><span>{user.email ? (user.email_verified ? user.email : "Verification required") : "No email added"}</span></div><span className="account-detail-status">{user.email_verified ? "Verified" : "Optional"}</span></div>
-          <div className="account-detail"><div className="account-detail-copy"><strong>Sign-in &amp; security</strong><span>Keep your password somewhere safe. Accounts without a verified recovery email cannot be recovered if you forget your password.</span></div><span className="account-detail-status">Active</span></div>
         </div>
         <form className="account-auth-form" onSubmit={handleUsernameUpdate}>
           <label htmlFor="new-username">Change username</label>
@@ -112,6 +151,14 @@ export default function AccountPage() {
           {usernameChangeLocked && <p className="account-field-hint">You can change your username again on {nextUsernameChange.toLocaleString()}.</p>}
           <button className="primary-action account-submit" type="submit" disabled={loading || Boolean(usernameChangeLocked)}>{loading ? "Saving…" : "Save username"}</button>
         </form>
+        <form className="account-auth-form" onSubmit={handleRecoveryEmail}>
+          <label htmlFor="recovery-email">Add or update recovery email</label>
+          <input id="recovery-email" type="email" name="email" autoComplete="email" required maxLength={254} value={recoveryEmail} onChange={(event) => setRecoveryEmail(event.target.value)} placeholder="you@example.com" disabled={loading || Boolean(user.email_verified && user.email)} />
+          {user.email_verified && user.email
+            ? <p className="account-field-hint">Your recovery email is verified. Changing it will be supported in a future update.</p>
+            : <><p className="account-field-hint">We'll send a verification link. The email won't be used for recovery until verified.</p><button className="primary-action account-submit" type="submit" disabled={loading}>{loading ? "Sending…" : "Send verification email"}</button></>}
+        </form>
+        <p className="account-field-hint">Without a verified recovery email, forgetting your password may mean permanent account loss.</p>
         <button className="primary-action account-submit account-logout" type="button" onClick={handleLogout} disabled={loading}>{loading ? "Please wait…" : "Sign out"}</button>
       </section>
     </> : <section className="account-auth-card" aria-labelledby="auth-form-title">
