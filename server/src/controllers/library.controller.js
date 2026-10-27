@@ -80,7 +80,7 @@ export async function searchGames(req, res, next) {
 
 export async function getGameDetails(req, res, next) {
   const providerGameId = typeof req.params.providerGameId === 'string' ? req.params.providerGameId.trim() : '';
-  if (!/^\\d{1,20}$/.test(providerGameId)) {
+  if (!/^\d{1,20}$/.test(providerGameId)) {
     res.status(400).json({ error: 'Choose a valid game from the catalogue.' });
     return;
   }
@@ -108,7 +108,7 @@ export async function getGameDetails(req, res, next) {
       provider_game_id: String(game.id),
       title: String(game.name || 'Untitled game'),
       cover_url: validHttpUrl(game.background_image) ? game.background_image || null : null,
-      release_date: /^\\d{4}-\\d{2}-\\d{2}$/.test(game.released || '') ? game.released : null,
+      release_date: /^\d{4}-\d{2}-\d{2}$/.test(game.released || '') ? game.released : null,
       rating: Number.isFinite(Number(game.rating)) ? Number(game.rating) : null,
       ratings_count: Number.isFinite(Number(game.ratings_count)) ? Number(game.ratings_count) : null,
       metacritic: Number.isFinite(Number(game.metacritic)) ? Number(game.metacritic) : null,
