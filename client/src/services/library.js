@@ -19,6 +19,11 @@ export async function searchCatalogue(query) {
   return data.games;
 }
 
+export async function fetchGameDetails(providerGameId) {
+  const data = await request(`/api/library/details/${encodeURIComponent(providerGameId)}`);
+  return data.game;
+}
+
 export async function addGameToLibrary(game) {
   const data = await request('/api/library', {
     method: 'POST',

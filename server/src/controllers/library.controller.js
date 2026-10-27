@@ -78,6 +78,57 @@ export async function searchGames(req, res, next) {
   }
 }
 
+export async function getGameDetails(req, res, next) {
+  const providerGameId = typeof req.params.providerGameId === 'string' ? req.params.providerGameId.trim() : '';
+  if (!/^\d{1,20}$/.test(providerGameId)) {
+    res.status(400).json({ error: 'Choose a valid game from the catalogue.' });
+    return;
+  }
+  const apiKey = process.env.RAWG_API_KEY;
+  if (!apiKey) {
+    res.status(503).json({ error: 'Game details are not configured yet. The server needs a RAWG API key.' });
+    return;
+  }
+
+  try {
+    const url = new URL(`https://api.rawg.io/api/games/${encodeURIComponent(providerGameId)}`);
+    url.searchParams.set('key', apiKey);
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (response.status === 404) {
+      res.status(404).json({ error: 'Game details could not be found.' });
+      return;
+    }
+    if (!response.ok) {
+      res.status(502).json({ error: 'Game details are temporarily unavailable. Please try again.' });
+      return;
+    }
+    const game = await response.json();
+    res.status(200).json({ game: {
+      provider: 'rawg',
+      provider_game_id: String(game.id),
+      title: String(game.name || 'Untitled game'),
+      cover_url: validHttpUrl(game.background_image) ? game.background_image || null : null,
+      release_date: /^\d{4}-\d{2}-\d{2}$/.test(game.released || '') ? game.released : null,
+      rating: Number.isFinite(Number(game.rating)) ? Number(game.rating) : null,
+      ratings_count: Number.isFinite(Number(game.ratings_count)) ? Number(game.ratings_count) : null,
+      metacritic: Number.isFinite(Number(game.metacritic)) ? Number(game.metacritic) : null,
+      description: typeof game.description_raw === 'string' ? game.description_raw : '',
+      genres: Array.isArray(game.genres) ? game.genres.map((item) => item.name).filter(Boolean) : [],
+      platforms: Array.isArray(game.platforms) ? game.platforms.map((item) => item.platform?.name).filter(Boolean) : [],
+      developers: Array.isArray(game.developers) ? game.developers.map((item) => item.name).filter(Boolean) : [],
+      publishers: Array.isArray(game.publishers) ? game.publishers.map((item) => item.name).filter(Boolean) : [],
+      website: validHttpUrl(game.website) ? game.website || null : null,
+      slug: typeof game.slug === 'string' ? game.slug : '',
+    } });
+  } catch (error) {
+    if (error.name === 'TimeoutError' || error.name === 'AbortError') {
+      res.status(504).json({ error: 'Game details took too long to load. Please try again.' });
+      return;
+    }
+    next(error);
+  }
+}
+
 export async function getLibrary(req, res, next) {
   try {
     const user = await getAuthenticatedUser(req, res.locals.pool);

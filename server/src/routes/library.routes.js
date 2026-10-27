@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   addGame,
+  getGameDetails,
   getLibrary,
   removeLibraryEntry,
   searchGames,
@@ -10,6 +11,7 @@ import {
 const router = Router();
 
 router.get('/search', searchGames);
+router.get('/details/:providerGameId', getGameDetails);
 router.get('/', getLibrary);
 router.post('/', addGame);
 router.patch('/:entryId', updateLibraryEntry);

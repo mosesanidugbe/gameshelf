@@ -32,3 +32,28 @@
 .remove-game { justify-self: start; padding: .25rem 0; border: 0; background: transparent; color: #ff9c9c; font-size: .7rem; cursor: pointer; }
 @media (min-width: 520px) { .persistent-game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .catalogue-result > img, .catalogue-no-cover { width: 3.8rem; height: 4.5rem; } }
 @media (min-width: 760px) { .persistent-game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .catalogue-results { grid-template-columns: repeat(2, minmax(0, 1fr)); } .persistent-game-info { padding: .85rem; } }
+
+
+.game-title-link { display: inline; max-width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: left; cursor: pointer; }
+.game-title-link:hover { color: var(--color-primary-hover); text-decoration: underline; }
+.game-cover-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.game-cover-button:focus-visible, .game-title-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.rawg-attribution { margin: 1.5rem 0; color: var(--color-text-muted); font-size: .75rem; text-align: center; }
+.rawg-attribution a { color: var(--color-primary-hover); text-decoration: underline; text-underline-offset: 2px; }
+.game-details-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 1rem; background: rgb(4 8 18 / 78%); }
+.game-details-dialog { position: relative; box-sizing: border-box; width: min(100%, 760px); max-height: min(90dvh, 900px); overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: 0 24px 80px rgb(0 0 0 / 40%); }
+.game-details-close { position: sticky; z-index: 2; top: .7rem; float: right; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin: .7rem .7rem -2.95rem 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); font-size: 1.5rem; cursor: pointer; }
+.game-details-content { display: grid; grid-template-columns: minmax(0, 1fr); }
+.game-details-cover { display: block; width: 100%; max-height: 300px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--color-surface-raised); }
+.game-details-cover-empty { display: grid; place-items: center; color: var(--color-primary-hover); font-size: 3rem; }
+.game-details-main { min-width: 0; padding: 1.2rem; }
+.game-details-main h2 { margin: .25rem 2rem .4rem 0; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.2; }
+.game-details-release, .game-details-rating, .game-details-metacritic { color: var(--color-text-muted); font-size: .85rem; }
+.game-details-rating { color: #f3c76d; }
+.game-details-description { margin-top: 1.2rem; }
+.game-details-description h3 { margin-bottom: .5rem; font-size: 1rem; }
+.game-details-description p { color: var(--color-text-muted); font-size: .9rem; line-height: 1.7; white-space: pre-line; }
+.game-details-fields { display: grid; gap: .85rem; margin: 1.2rem 0; }
+.game-detail-field dt { margin-bottom: .25rem; color: var(--color-text-muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.game-detail-field dd { margin: 0; font-size: .9rem; line-height: 1.5; }
+@media (min-width: 600px) { .game-details-content { grid-template-columns: minmax(180px, 36%) minmax(0, 1fr); } .game-details-cover { height: 100%; max-height: none; min-height: 280px; aspect-ratio: auto; } .game-details-main { padding: 1.5rem; } }

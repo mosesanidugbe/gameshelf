@@ -115,3 +115,10 @@ test('an authenticated user cannot update another user’s library entry', async
   assert.equal(response.status, 404);
   assert.equal(entries[0].status, 'backlog');
 });
+
+
+test('game details endpoint rejects invalid RAWG game IDs', async () => {
+  const response = await fetch(`${baseUrl}/api/library/details/not-a-game-id`);
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, 'Choose a valid game from the catalogue.');
+});
