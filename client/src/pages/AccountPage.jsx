@@ -33,7 +33,7 @@ export default function AccountPage({ user, onUserChange, checkingSession }) {
       })
       .catch((requestError) => { if (active) setError(requestError.message || "This verification link is invalid or has expired."); });
     return () => { active = false; };
-  }, []);
+  }, [onUserChange]);
 
   async function handleSubmit(event) {
     event.preventDefault();
