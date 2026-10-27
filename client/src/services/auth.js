@@ -49,6 +49,22 @@ export async function updateUsername(username) {
   return data.user;
 }
 
+export async function requestEmailVerification(email) {
+  return request("/api/auth/email-verification", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function verifyEmail(token) {
+  return request("/api/auth/verify-email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+}
+
 export async function logoutAccount() {
   return request("/api/auth/logout", { method: "POST" });
 }
