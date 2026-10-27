@@ -4,9 +4,11 @@ import {
   fetchLibrary,
   removeGameFromLibrary,
   searchCatalogue,
+  fetchGameDetails,
   updateLibraryStatus,
 } from '../services/library.js';
 import './PersistentLibraryPage.css';
+import GameDetailsModal from './GameDetailsModal.jsx';
 
 const statuses = [
   { value: 'backlog', label: 'Backlog' },
@@ -29,6 +31,10 @@ export default function PersistentLibraryPage({ user, checkingSession, notify })
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [searchMessage, setSearchMessage] = useState('');
+  const [selectedGame, setSelectedGame] = useState(null);
+  const [gameDetails, setGameDetails] = useState(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [detailsError, setDetailsError] = useState('');
 
   useEffect(() => {
     if (!user) return undefined;
@@ -72,6 +78,21 @@ export default function PersistentLibraryPage({ user, checkingSession, notify })
       setResults([]);
     } finally {
       setSearching(false);
+    }
+  }
+
+  async function openGameDetails(game) {
+    setSelectedGame(game);
+    setGameDetails(null);
+    setDetailsError('');
+    setLoadingDetails(true);
+    try {
+      const details = await fetchGameDetails(game.provider_game_id);
+      setGameDetails(details);
+    } catch (err) {
+      setDetailsError(err.message);
+    } finally {
+      setLoadingDetails(false);
     }
   }
 
@@ -149,7 +170,7 @@ export default function PersistentLibraryPage({ user, checkingSession, notify })
         {results.length > 0 && <div className="catalogue-results" aria-label="Search results">
           {results.map((game) => <article className="catalogue-result" key={game.provider_game_id}>
             {game.cover_url ? <img src={game.cover_url} alt="" loading="lazy" /> : <div className="catalogue-no-cover" aria-hidden="true">✦</div>}
-            <div className="catalogue-result-info"><h3>{game.title}</h3><p>{releaseYear(game.release_date)}{game.platforms?.length ? ` · ${game.platforms.slice(0, 2).join(', ')}` : ''}</p>{game.rating != null && <span className="catalogue-rating">★ {game.rating.toFixed(1)}</span>}</div>
+            <div className="catalogue-result-info"><h3><button type="button" className="game-title-link" onClick={() => openGameDetails(game)}>{game.title}</button></h3><p>{releaseYear(game.release_date)}{game.platforms?.length ? ` · ${game.platforms.slice(0, 2).join(', ')}` : ''}</p>{game.rating != null && <span className="catalogue-rating">★ {game.rating.toFixed(1)}</span>}</div>
             <button type="button" className="catalogue-add" disabled={busyId === game.provider_game_id} onClick={() => handleAdd(game)}>{busyId === game.provider_game_id ? 'Adding…' : '+ Add'}</button>
           </article>)}
         </div>}
@@ -160,9 +181,9 @@ export default function PersistentLibraryPage({ user, checkingSession, notify })
         {error && <p className="library-feedback is-error" role="alert">{error}</p>}
         {loadingLibrary ? <p className="empty-state">Loading your library…</p> : games.length ? <div className="persistent-game-grid">
           {games.map((game) => <article className="persistent-game-card" key={game.entry_id}>
-            {game.cover_url ? <img className="persistent-game-cover" src={game.cover_url} alt={`${game.title} cover`} loading="lazy" /> : <div className="persistent-game-cover persistent-game-cover-empty" aria-hidden="true">✦</div>}
+            <button type="button" className="game-cover-button" onClick={() => openGameDetails(game)} aria-label={`View details for ${game.title}`}>{game.cover_url ? <img className="persistent-game-cover" src={game.cover_url} alt="" loading="lazy" /> : <div className="persistent-game-cover persistent-game-cover-empty" aria-hidden="true">✦</div>}</button>
             <div className="persistent-game-info">
-              <h3 title={game.title}>{game.title}</h3>
+              <h3 title={game.title}><button type="button" className="game-title-link" onClick={() => openGameDetails(game)}>{game.title}</button></h3>
               <p>{releaseYear(game.release_date)}</p>
               <label className="sr-only" htmlFor={`status-${game.entry_id}`}>Status for {game.title}</label>
               <select id={`status-${game.entry_id}`} value={game.status} disabled={busyId === game.entry_id} onChange={(event) => handleStatusChange(game, event.target.value)}>
@@ -173,6 +194,8 @@ export default function PersistentLibraryPage({ user, checkingSession, notify })
           </article>)}
         </div> : <div className="library-empty"><h3>Your shelf is empty — for now.</h3><p>Search for a game above and add it to start building your collection.</p></div>}
       </section>
+      <footer className="rawg-attribution">Game data and images provided by <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a>.</footer>
     </>}
+    {selectedGame && <GameDetailsModal game={selectedGame} details={gameDetails} loading={loadingDetails} error={detailsError} onClose={() => { setSelectedGame(null); setGameDetails(null); setDetailsError(''); }} />}
   </div>;
 }
