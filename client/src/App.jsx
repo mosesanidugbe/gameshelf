@@ -50,14 +50,14 @@ function Navigation({ current, notify }) {
   </nav>;
 }
 
-function Header({ notify }) {
+function Header() {
   return <header className="topbar">
     <Brand />
     <a className="avatar-button" href="#/account" aria-label="Open your account">M</a>
   </header>;
 }
 
-function LibraryPage({ notify }) {
+function LibraryPage() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -215,7 +215,7 @@ function App() {
   const game = route.page === "game" ? games.find((item) => item.id === route.id) || games[0] : null;
   return <div className={`app-shell ${route.page === "account" ? "account-page-shell" : route.page === "game" ? "details-page-shell" : ""}`}>
     <Header />
-    {route.page === "account" ? <AccountPage /> : route.page === "game" ? <GameDetailsPage key={game.id} game={game} notify={notify} /> : <main><LibraryPage notify={notify} /></main>}
+    {route.page === "account" ? <AccountPage /> : route.page === "game" ? <GameDetailsPage key={game.id} game={game} notify={notify} /> : <main><LibraryPage /></main>}
     <Navigation current={route.page} notify={notify} />
     <div className={toast ? "toast is-visible" : "toast"} role="status" aria-live="polite">{toast}</div>
   </div>;
